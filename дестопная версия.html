@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор калорий - дневник питания</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f7f9fc;
+            color: #1e2a3e;
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        /* контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* заголовок */
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #2e7d64, #1e4a3b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #4b6a7c;
+            font-size: 0.9rem;
+        }
+
+        /* карточки */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            transition: all 0.2s;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            border-left: 5px solid #2e7d64;
+            padding-left: 16px;
+        }
+
+        /* сетка форм */
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            flex: 1 1 180px;
+            min-width: 130px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: #2c5a4a;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 12px;
+            border: 1px solid #cfdfe8;
+            border-radius: 18px;
+            font-size: 1rem;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2e7d64;
+            box-shadow: 0 0 0 3px rgba(46,125,100,0.2);
+        }
+
+        button {
+            background: #2e7d64;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.05s;
+        }
+
+        button:hover {
+            background: #1e5f4b;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2e7d64;
+            color: #2e7d64;
+        }
+
+        .btn-outline:hover {
+            background: #e9f3ef;
+        }
+
+        .result-block {
+            background: #eef4f1;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .norm-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e4a3b;
+        }
+
+        /* таблица дневника */
+        .food-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        .food-table th, .food-table td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .food-table th {
+            color: #2c5a4a;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: #e07a5f;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background: #bc5a3e;
+        }
+
+        .daily-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px dashed #cbdde6;
+        }
+
+        .total-cal {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .status {
+            padding: 6px 16px;
+            border-radius: 30px;
+            background: #f0f2f5;
+            font-weight: 500;
+        }
+
+        .status.deficit { background: #ffe6d5; color: #c55a2c; }
+        .status.normal { background: #dff3e3; color: #2c6e3c; }
+        .status.profit { background: #ffe0e0; color: #b13e3e; }
+
+        .add-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin: 20px 0 10px;
+        }
+
+        .add-form .input-group {
+            flex: 2 1 160px;
+        }
+
+        .small-text {
+            font-size: 0.75rem;
+            color: #6c8d9c;
+            margin-top: 12px;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 16px;
+            }
+            .form-grid {
+                flex-direction: column;
+            }
+            .add-form {
+                flex-direction: column;
+            }
+            .food-table th, .food-table td {
+                font-size: 0.85rem;
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🥗 Калькулятор калорий</h1>
+        <div class="sub">Дневник питания + расчёт нормы</div>
+    </header>
+
+    <!-- Блок расчёта нормы калорий -->
+    <div class="card">
+        <div class="card-title">📊 Ваша норма калорий</div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label>Пол</label>
+                <select id="gender">
+                    <option value="female">Женщина</option>
+                    <option value="male">Мужчина</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Возраст (лет)</label>
+                <input type="number" id="age" value="25" min="15" max="110">
+            </div>
+            <div class="input-group">
+                <label>Вес (кг)</label>
+                <input type="number" id="weight" value="65" step="0.5" min="20" max="250">
+            </div>
+            <div class="input-group">
+                <label>Рост (см)</label>
+                <input type="number" id="height" value="165" min="100" max="250">
+            </div>
+            <div class="input-group">
+                <label>Активность</label>
+                <select id="activity">
+                    <option value="1.2">Минимальная (сидячий образ жизни)</option>
+                    <option value="1.375">Низкая (1-3 тренировки)</option>
+                    <option value="1.55" selected>Средняя (3-5 тренировок)</option>
+                    <option value="1.725">Высокая (6-7 тренировок)</option>
+                    <option value="1.9">Экстремальная (тяжёлая работа/спорт)</option>
+                </select>
+            </div>
+        </div>
+        <button id="calcNormBtn">Рассчитать норму 🔢</button>
+        <div class="result-block" id="normResult">
+            👤 Нажмите «Рассчитать норму», чтобы узнать дневную калорийность.
+        </div>
+    </div>
+
+    <!-- Дневник питания -->
+    <div class="card">
+        <div class="card-title">📝 Дневник питания</div>
+        <div style="margin-bottom: 8px; font-weight: 500;">📅 Сегодня: <span id="currentDate"></span></div>
+
+        <!-- форма добавления продукта -->
+        <div class="add-form">
+            <div class="input-group">
+                <label>Продукт</label>
+                <input type="text" id="productName" placeholder="Например: гречка" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Вес (г)</label>
+                <input type="number" id="productWeight" placeholder="150" value="100" step="10">
+            </div>
+            <div class="input-group">
+                <label>Ккал на 100 г</label>
+                <input type="number" id="productKcal" placeholder="120" value="120" step="5">
+            </div>
+            <button id="addFoodBtn">➕ Добавить</button>
+        </div>
+
+        <!-- Таблица приёмов пищи -->
+        <div style="overflow-x: auto;">
+            <table class="food-table" id="foodTable">
+                <thead>
+                    <tr><th>Продукт</th><th>Вес (г)</th><th>Ккал за порцию</th><th></th></tr>
+                </thead>
+                <tbody id="foodListBody">
+                    <tr><td colspan="4" style="text-align:center;">Нет записей. Добавьте продукты.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Итог за день -->
+        <div class="daily-summary" id="dailySummary">
+            <div><strong>🥣 Итого за день:</strong> <span id="totalCaloriesSpan">0</span> ккал</div>
+            <div class="status" id="statusBadge">—</div>
+        </div>
+
+        <div class="flex-btns">
+            <button id="resetDayBtn" class="btn-outline">🗑️ Очистить сегодняшние записи</button>
+            <button id="resetAllDataBtn" class="btn-outline" style="border-color:#c00; color:#c00;">⚠️ Сбросить ВСЕ данные</button>
+        </div>
+        <div class="small-text">
+            💡 Все записи сохраняются в браузере. Данные хранятся отдельно по дням. Норма калорий запоминается.
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- Хранилище и ключи ----------
+    const STORAGE_KEY = 'calorie_diary_app';
+    const USER_META_KEY = 'calorie_user_meta';   // норма, пол, вес и т.д.
+
+    // ---------- Глобальные переменные ----------
+    let currentDate = new Date().toISOString().slice(0,10);   // YYYY-MM-DD
+    let dailyNorm = 2000;    // по умолчанию
+    let foodEntries = [];     // массив объектов { id, name, weight, calories, date, productKcalPer100? }
+
+    // Функция загрузки/сохранения в localStorage (по аналогии с хранением состояния из игр)
+    function loadData() {
+        // Загружаем метаданные пользователя (норма, возможно пол и активность для восстановления формы)
+        const savedMeta = localStorage.getItem(USER_META_KEY);
+        if (savedMeta) {
+            try {
+                const meta = JSON.parse(savedMeta);
+                if (meta.dailyNorm) dailyNorm = meta.dailyNorm;
+                // восстановим поля ввода, чтобы интерфейс был в актуальном состоянии
+                if (meta.gender) document.getElementById('gender').value = meta.gender;
+                if (meta.age) document.getElementById('age').value = meta.age;
+                if (meta.weight) document.getElementById('weight').value = meta.weight;
+                if (meta.height) document.getElementById('height').value = meta.height;
+                if (meta.activity) document.getElementById('activity').value = meta.activity;
+                if(meta.dailyNorm) document.getElementById('normResult').innerHTML = `🍽️ Ваша дневная норма: <span class="norm-value">${Math.round(dailyNorm)}</span> ккал`;
+            } catch(e) { console.warn(e); }
+        } else {
+            // инициализируем дефолтную норму, если мета нет – вычислим из текущих полей
+            updateNormFromForm();
+        }
+
+        // Загружаем дневник
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if(stored) {
+            try {
+                const allEntries = JSON.parse(stored);
+                if(Array.isArray(allEntries)) {
+                    foodEntries = allEntries;
+                } else {
+                    foodEntries = [];
+                }
+            } catch(e) { foodEntries = []; }
+        } else {
+            foodEntries = [];
+        }
+        renderFoodTable();
+    }
+
+    // Сохраняем все записи целиком
+    function saveAllEntries() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(foodEntries));
+    }
+
+    // сохраняем мету (норму, параметры последнего расчёта)
+    function saveUserMeta(metaObj) {
+        localStorage.setItem(USER_META_KEY, JSON.stringify(metaObj));
+    }
+
+    // Функция расчёта BMR и нормы (использует формулу Миффлина-Сан Жеора)
+    function calculateNorm(gender, age, weight, height, activity) {
+        let bmr;
+        if(gender === 'male') {
+            bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+        } else {
+            bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+        }
+        return bmr * parseFloat(activity);
+    }
+
+    // Обновить норму из текущих полей и сохранить
+    function updateNormFromForm() {
+        const gender = document.getElementById('gender').value;
+        let age = parseFloat(document.getElementById('age').value);
+        let weight = parseFloat(document.getElementById('weight').value);
+        let height = parseFloat(document.getElementById('height').value);
+        const activity = document.getElementById('activity').value;
+
+        // валидация (пример из валидации в играх, проверяем что числа корректны)
+        if (isNaN(age) || age <= 0 || age > 120) age = 25;
+        if (isNaN(weight) || weight <= 10) weight = 60;
+        if (isNaN(height) || height <= 80) height = 160;
+
+        const norm = calculateNorm(gender, age, weight, height, activity);
+        dailyNorm = Math.round(norm);
+        // обновляем отображение
+        document.getElementById('normResult').innerHTML = `🍽️ Ваша дневная норма: <span class="norm-value">${dailyNorm}</span> ккал`;
+        // сохраняем мету
+        const meta = {
+            dailyNorm: dailyNorm,
+            gender: gender,
+            age: age,
+            weight: weight,
+            height: height,
+            activity: activity
+        };
+        saveUserMeta(meta);
+        updateDailyStatus();   // пересчитываем статус на основе новой нормы
+        return dailyNorm;
+    }
+
+    // Добавить запись о продукте (функция с проверками)
+    function addFoodItem() {
+        let name = document.getElementById('productName').value.trim();
+        let weight = parseFloat(document.getElementById('productWeight').value);
+        let kcalPer100 = parseFloat(document.getElementById('productKcal').value);
+
+        // валидация (как в играх и функциях с проверками)
+        if (name === "") {
+            alert("Пожалуйста, введите название продукта.");
+            return false;
+        }
+        if (isNaN(weight) || weight <= 0) {
+            alert("Вес должен быть положительным числом.");
+            return false;
+        }
+        if (isNaN(kcalPer100) || kcalPer100 < 0) {
+            alert("Калорийность на 100г должна быть числом >= 0.");
+            return false;
+        }
+
+        const totalCalories = (kcalPer100 * weight) / 100;
+        const newEntry = {
+            id: Date.now() + Math.random() * 1000,
+            name: name,
+            weight: weight,
+            kcalPer100: kcalPer100,
+            totalCal: Math.round(totalCalories * 10) / 10,
+            date: currentDate,
+            timestamp: Date.now()
+        };
+        foodEntries.push(newEntry);
+        saveAllEntries();
+        renderFoodTable();
+        // очищаем некоторые поля, но оставляем название для удобства
+        document.getElementById('productName').value = '';
+        document.getElementById('productWeight').value = '100';
+        document.getElementById('productKcal').value = '120';
+        return true;
+    }
+
+    // Удаление элемента (принимает id)
+    function deleteFoodItem(id) {
+        foodEntries = foodEntries.filter(entry => entry.id !== id);
+        saveAllEntries();
+        renderFoodTable();
+    }
+
+    // Очистить все записи за текущий день
+    function resetTodayEntries() {
+        foodEntries = foodEntries.filter(entry => entry.date !== currentDate);
+        saveAllEntries();
+        renderFoodTable();
+    }
+
+    // Полный сброс абсолютно всех данных (как очистка localStorage)
+    function resetEverything() {
+        if(confirm("⚠️ ВНИМАНИЕ! Это удалит ВСЕ записи дневника и сбросит норму. Продолжить?")) {
+            foodEntries = [];
+            localStorage.removeItem(STORAGE_KEY);
+            // сбросим мету пользователя, но оставим дефолтные значения полей
+            localStorage.removeItem(USER_META_KEY);
+            dailyNorm = 2000;
+            // восстановим форму по умолчанию
+            document.getElementById('gender').value = 'female';
+            document.getElementById('age').value = '25';
+            document.getElementById('weight').value = '65';
+            document.getElementById('height').value = '165';
+            document.getElementById('activity').value = '1.55';
+            document.getElementById('normResult').innerHTML = '👤 Нажмите «Рассчитать норму», чтобы узнать дневную калорийность.';
+            document.getElementById('productName').value = '';
+            document.getElementById('productWeight').value = '100';
+            document.getElementById('productKcal').value = '120';
+            renderFoodTable();
+            updateNormFromForm();   // пересчитаем норму исходя из полей
+        }
+    }
+
+    // отрисовать таблицу + итог за день
+    function renderFoodTable() {
+        const tbody = document.getElementById('foodListBody');
+        const todayEntries = foodEntries.filter(entry => entry.date === currentDate);
+        if(todayEntries.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">🍽️ Нет записей. Добавьте продукт.</td></tr>';
+            document.getElementById('totalCaloriesSpan').innerText = '0';
+            updateDailyStatus();
+            return;
+        }
+
+        let total = 0;
+        let rowsHtml = '';
+        for(let entry of todayEntries) {
+            total += entry.totalCal;
+            rowsHtml += `<tr>
+                <td>${escapeHtml(entry.name)}</td>
+                <td>${entry.weight} г</td>
+                <td>${entry.totalCal} ккал</td>
+                <td><button class="delete-btn" data-id="${entry.id}">✖️ Удалить</button></td>
+            </tr>`;
+        }
+        tbody.innerHTML = rowsHtml;
+        document.getElementById('totalCaloriesSpan').innerText = Math.round(total);
+        // вешаем обработчики на кнопки удаления (аналог игровых обработчиков)
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseFloat(btn.getAttribute('data-id'));
+                deleteFoodItem(id);
+            });
+        });
+        updateDailyStatus(total);
+    }
+
+    // Обновить статус (дефицит/норма/профицит)
+    function updateDailyStatus(currentTotal = null) {
+        let total = currentTotal;
+        if(total === null) {
+            const todayEntries = foodEntries.filter(entry => entry.date === currentDate);
+            total = todayEntries.reduce((sum, e) => sum + e.totalCal, 0);
+            document.getElementById('totalCaloriesSpan').innerText = Math.round(total);
+        }
+        const norm = dailyNorm;
+        let statusText = '';
+        let statusClass = '';
+        if (total < norm * 0.85) {
+            statusText = `⚠️ Дефицит (ниже нормы)`;
+            statusClass = 'deficit';
+        } else if (total > norm * 1.15) {
+            statusText = `📈 Профицит (выше нормы)`;
+            statusClass = 'profit';
+        } else {
+            statusText = `✅ Норма / Баланс`;
+            statusClass = 'normal';
+        }
+        const badge = document.getElementById('statusBadge');
+        badge.innerText = `${Math.round(total)} / ${norm} ккал – ${statusText}`;
+        badge.className = `status ${statusClass}`;
+    }
+
+    // Вспомогательная функция для защиты от XSS (эмуляция)
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // установка текущей даты в шапке
+    function setDateString() {
+        const dateObj = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').innerText = dateObj.toLocaleDateString('ru-RU');
+    }
+
+    // обработчики событий и инициализация (по аналогии с игрой: цикл, ожидание действий)
+    function initApp() {
+        setDateString();
+        loadData();          // загружаем дневник и user meta
+        // кнопка рассчитать норму
+        const calcBtn = document.getElementById('calcNormBtn');
+        calcBtn.addEventListener('click', () => {
+            updateNormFromForm();
+        });
+        // кнопка добавления продукта
+        document.getElementById('addFoodBtn').addEventListener('click', () => {
+            addFoodItem();
+        });
+        // кнопка очистить день
+        document.getElementById('resetDayBtn').addEventListener('click', () => {
+            if(confirm(`Удалить все продукты за ${currentDate}?`)) {
+                resetTodayEntries();
+            }
+        });
+        // кнопка сброса всего
+        document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+            resetEverything();
+        });
+        // автосохранение нормы если пользователь изменил и нажал рассчитать – уже сделано.
+        // дополнительно: если пересчёт итогов при каждой загрузке
+        window.addEventListener('beforeunload', () => {
+            // финальное сохранение, но save происходит при каждом изменении
+        });
+        // Показываем статус
+        updateDailyStatus();
+    }
+
+    // запускаем приложение
+    initApp();
+</script>
+</body>
+</html>
